@@ -9,9 +9,11 @@ STATE=/run/cyberx-vpn
 IF=cyberx0
 die() { echo "Ошибка: $*" >&2; exit 1; }
 
-[[ $(readlink -f "$0") == "$DIR/helper.sh" ]] || die "Запустите ./tools/install.sh и используйте установленный помощник."
+[[ $(readlink -f "$0") == "$DIR/vpn-control" ]] || die "Запустите ./tools/install.sh и используйте установленный помощник."
 [[ $(id -u) == 0 ]] || die "Для управления туннелем нужны права администратора."
+[[ $# == 1 ]] || die "Использование: vpn-control up|down|status"
 install -d -m700 "$STATE"
+cd "$STATE"
 exec 9>"$STATE/lock"
 flock -w 15 9 || die "Другая операция с VPN ещё выполняется."
 
@@ -50,7 +52,13 @@ case "${1:-}" in
         fi
         stop_tunnel
         trap 'stop_tunnel' EXIT
-        cat > "$STATE/singbox.json"
+        # Строим конфигурацию заново из допустимых полей с помощью системных модулей.
+        timeout 10s /usr/bin/python3 -I -S -B -c '
+import sys
+sys.path.append("/usr/local/lib/cyberx-vpn")
+from cyberx_vpn.validated_config import main
+sys.exit(main())
+' > "$STATE/singbox.json"
         "$ENGINE" check -c "$STATE/singbox.json" >&2
         nohup "$ENGINE" run -c "$STATE/singbox.json" </dev/null >"$STATE/sing-box.log" 2>&1 9>&- &
         echo $! > "$STATE/pid"
@@ -74,5 +82,5 @@ case "${1:-}" in
         ;;
     down) stop_tunnel; echo "DOWN" ;;
     status) if owns_process && ip link show "$IF" >/dev/null 2>&1; then echo "UP"; else echo "DOWN"; fi ;;
-    *) die "Использование: helper.sh up|down|status" ;;
+    *) die "Использование: vpn-control up|down|status" ;;
 esac

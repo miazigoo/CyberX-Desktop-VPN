@@ -31,8 +31,8 @@ die() { echo "Ошибка: $*" >&2; exit 1; }
 for tool in python3 ip pkexec sudo; do
     command -v "$tool" >/dev/null || die "Не найдена команда $tool. Установите пакеты из README."
 done
-if ip link show cyberx0 >/dev/null 2>&1; then
-    die "Отключите действующий VPN CyberX и повторите установку."
+if [[ $mode != dev ]] && ! command -v rsync >/dev/null; then
+    die "Для установки собранного клиента нужен пакет rsync. Выполните sudo apt install rsync."
 fi
 
 INSTALL_DIR="$(realpath -m -- "$INSTALL_DIR")"
@@ -71,10 +71,12 @@ fi
 
 "$ROOT/tools/setup-privileges.sh" "$engine"
 if [[ $mode != dev ]]; then
-    # Копируем только файлы приложения. Настройки и другие файлы пользователя сохраняются.
-    cp -a -- "$dist/cyberx-vpn" "$dist/_internal" "$INSTALL_DIR/"
-    mkdir -p "$INSTALL_DIR/assets"
-    cp -a -- "$dist/_internal/assets/." "$INSTALL_DIR/assets/"
+    # rsync записывает изменения во временные файлы и подменяет их через rename.
+    # Открытый клиент продолжает использовать уже отображённые библиотеки.
+    mkdir -p "$INSTALL_DIR/_internal" "$INSTALL_DIR/assets"
+    rsync -ac --delay-updates -- "$dist/_internal/" "$INSTALL_DIR/_internal/"
+    rsync -ac --delay-updates -- "$dist/_internal/assets/" "$INSTALL_DIR/assets/"
+    rsync -ac -- "$dist/cyberx-vpn" "$launcher"
 fi
 
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"

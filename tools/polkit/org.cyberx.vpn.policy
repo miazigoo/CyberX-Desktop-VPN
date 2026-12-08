@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD polkit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>CyberX VPN</vendor>
+  <action id="org.cyberx.vpn.connect">
+    <description>Connect CyberX VPN</description>
+    <message>Authorization is required to connect CyberX VPN</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>no</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/lib/cyberx-vpn/vpn-control</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">up</annotate>
+  </action>
+  <action id="org.cyberx.vpn.disconnect">
+    <description>Disconnect CyberX VPN</description>
+    <message>Authorization is required to disconnect CyberX VPN</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>no</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/lib/cyberx-vpn/vpn-control</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">down</annotate>
+  </action>
+</policyconfig>

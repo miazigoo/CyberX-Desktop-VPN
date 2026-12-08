@@ -13,7 +13,7 @@ class TunManager:
 
     def __init__(self, app_dir: str):
         """Принимает каталог GUI для совместимости с существующими клиентами."""
-        self.helper = "/usr/local/lib/cyberx-vpn/helper.sh"
+        self.helper = "/usr/local/lib/cyberx-vpn/vpn-control"
 
     def is_running(self) -> bool:
         """Проверяет, поднят ли TUN-интерфейс (признак активного туннеля)."""
@@ -48,8 +48,8 @@ class TunManager:
             raise RuntimeError("Запрос прав администратора отменён.")
         if result.returncode == 127:
             raise RuntimeError(
-                "Ubuntu не выдала права. Запустите CyberX VPN из графического сеанса "
-                "и подтвердите запрос администратора."
+                "Для этой учётной записи не настроено управление CyberX VPN. "
+                "Запустите ./tools/install.sh из своей учётной записи."
             )
         if result.returncode:
             raise RuntimeError(
